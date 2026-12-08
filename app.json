@@ -6,8 +6,9 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F7F7F2",
-    "splash": {
-      "backgroundColor": "#F7F7F2"
+    "scheme": "samenthuis",
+    "notification": {
+      "color": "#3D684B"
     },
     "ios": {
       "supportsTablet": true,
@@ -18,6 +19,9 @@
       "adaptiveIcon": {
         "backgroundColor": "#F7F7F2"
       }
-    }
+    },
+    "plugins": [
+      ["expo-notifications", { "sounds": [] }]
+    ]
   }
 }
