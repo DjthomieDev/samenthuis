@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "SamenThuis",
+    "slug": "samenthuis",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F7F7F2",
+    "splash": {
+      "backgroundColor": "#F7F7F2"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "nl.samenthuis.app"
+    },
+    "android": {
+      "package": "nl.samenthuis.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F7F7F2"
+      }
+    }
+  }
+}
