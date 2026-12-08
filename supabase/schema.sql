@@ -1,5 +1,5 @@
 -- SamenThuis database schema
--- Run this in Supabase SQL Editor.
+-- Safe to run more than once: policies and realtime publication entries are recreated idempotently.
 
 create table if not exists public.households (
   id uuid primary key default gen_random_uuid(),
@@ -62,6 +62,20 @@ alter table public.household_members enable row level security;
 alter table public.groceries enable row level security;
 alter table public.chores enable row level security;
 alter table public.notes enable row level security;
+
+-- Drop policies first so this script can be safely re-run after partial execution.
+drop policy if exists "Members can read households" on public.households;
+drop policy if exists "Authenticated users can create households" on public.households;
+drop policy if exists "Owners can update households" on public.households;
+drop policy if exists "Members read membership" on public.household_members;
+drop policy if exists "Users add themselves to households" on public.household_members;
+drop policy if exists "Members leave households" on public.household_members;
+drop policy if exists "Members read groceries" on public.groceries;
+drop policy if exists "Members write groceries" on public.groceries;
+drop policy if exists "Members read chores" on public.chores;
+drop policy if exists "Members write chores" on public.chores;
+drop policy if exists "Members read notes" on public.notes;
+drop policy if exists "Members write notes" on public.notes;
 
 create policy "Members can read households" on public.households
 for select using (public.is_household_member(id));
@@ -131,6 +145,17 @@ begin
 end;
 $$;
 
-alter publication supabase_realtime add table public.groceries;
-alter publication supabase_realtime add table public.chores;
-alter publication supabase_realtime add table public.notes;
+-- Add tables to Realtime only if they are not already published.
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'groceries') then
+    alter publication supabase_realtime add table public.groceries;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'chores') then
+    alter publication supabase_realtime add table public.chores;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'notes') then
+    alter publication supabase_realtime add table public.notes;
+  end if;
+end
+$$;
